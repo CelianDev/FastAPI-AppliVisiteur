@@ -7,8 +7,7 @@ stages:
 before_script:
   # Installe Node.js et npm
   - apt-get update && apt-get install -y nodejs npm
-  # Installe bump-cli avec npm
-  - npm install -g @bump-sh/cli
+  - npm ci --cache .npm --prefer-offline
 
 validate_doc:
   stage: test
