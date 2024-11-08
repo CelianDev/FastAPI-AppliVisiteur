@@ -1,10 +1,15 @@
-image: python:3.9  # Utilisez une image légère comme Python
+image: python:3.9
 
 stages:
   - test
   - deploy
 
-# Job de validation de la documentation en mode simulation
+before_script:
+  # Installe Node.js et npm
+  - apt-get update && apt-get install -y nodejs npm
+  # Installe bump-cli avec npm
+  - npm install -g @bump-sh/cli
+
 validate_doc:
   stage: test
   script:
