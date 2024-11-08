@@ -13,44 +13,23 @@ before_script:
 validate_doc:
   stage: test
   script:
-    - curl -X POST "https://bump.sh/api/v1/docs/$BUMP_ID/versions" \
-        -H "Authorization: Bearer $BUMP_TOKEN" \
-        -F "file=@bump.openapi.v3.yml" \
-        -F "dry_run=true"
+    - npm exec -- bump deploy --dry-run "bump.openapi.v3.yml" --doc "$BUMP_ID" --token "$BUMP_TOKEN"
   only:
     - branches
   except:
     - main
 
-# Job de déploiement de la documentation sur la branche principale
 deploy_doc:
   stage: deploy
   script:
-    - curl -X POST "https://bump.sh/api/v1/docs/$BUMP_ID/versions" \
-        -H "Authorization: Bearer $BUMP_TOKEN" \
-        -F "file=@bump.openapi.v3.yml" \
-        -F "version=$CI_COMMIT_REF_NAME"
+    - npm exec -- bump deploy "bump.openapi.v3.yml" --doc "$BUMP_ID" --token "$BUMP_TOKEN"
   only:
     - main
 
-# Job pour générer un diff de la documentation pour les merge requests
 diff_doc:
   stage: test
-  before_script:
-    - apt-get update && apt-get install -y jq
   script:
-    - DIFF_URL=$(curl -s -X POST "https://bump.sh/api/v1/docs/$BUMP_ID/diffs" \
-        -H "Authorization: Bearer $BUMP_TOKEN" \
-        -F "file=@bump.openapi.v3.yml" | jq -r '.url')
-    - echo "Diff URL: $DIFF_URL"
-    - |
-      if [ -n "$CI_MERGE_REQUEST_IID" ]; then
-        curl -X POST \
-          -H "Content-Type: application/json" \
-          -H "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
-          -d "{\"body\": \"Voir les changements de documentation : $DIFF_URL\"}" \
-          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes";
-      fi
+    - sh ./.gitlab/diff-comment-mr.sh "bump.openapi.v3.yml" "$BUMP_ID" "$BUMP_TOKEN"
   only:
     - merge_requests
   except:
