@@ -23,12 +23,12 @@ cache:
     - node_modules/
 
 before_script:
-  - npm ci --cache .npm --prefer-offline
+  - pip install bump-cli  # Installe bump-cli pour l'utilisation de bump.sh
 
 validate_doc:
   stage: test
   script:
-    - npm exec -- bump deploy --dry-run "bump.openapi.v3.yml" --doc "$BUMP_ID" --token "$BUMP_TOKEN"
+    - bump deploy --dry-run "bump.openapi.v3.yml" --doc "$BUMP_ID" --token "$BUMP_TOKEN"
   only:
     - branches
   except:
@@ -37,7 +37,7 @@ validate_doc:
 deploy_doc:
   stage: deploy
   script:
-    - npm exec -- bump deploy "bump.openapi.v3.yml" --doc "$BUMP_ID" --token "$BUMP_TOKEN"
+    - bump deploy "bump.openapi.v3.yml" --doc "$BUMP_ID" --token "$BUMP_TOKEN"
   only:
     - main
 
