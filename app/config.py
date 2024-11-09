@@ -7,9 +7,16 @@ import os
 load_dotenv()
 
 class Settings(BaseSettings):
-    database_url: str
-    secret_key: str
-    debug: bool = False
+
+    # Déclarer les variables d’environnement
+    # Supabase
+    SUPABASE_URL: str
+    SUPABASE_PUBLIC_KEY: str
+    SUPABASE_SECRET_KEY: str
+    JWT_SECRET: str
+    # Algorithme de chiffrement pour le JWT
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     class Config:
         env_file = ".env"
