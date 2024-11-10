@@ -4,28 +4,13 @@ from app.schemas.auth import LoginRequest, TokenResponse, RegisterRequest
 from app.models.user import UserCreate, UserRead
 from app.db.supabase import get_supabase_client
 from app.core.config import settings
+from app.core.config import settings
+from app.utils.hash_password import verify_password
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from uuid import UUID
-
-# Configuration pour le hachage des mots de passe
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """
-    Vérifie si le mot de passe en clair correspond au mot de passe haché.
-    """
-    return pwd_context.verify(plain_password, hashed_password)
-
-
-def get_password_hash(password: str) -> str:
-    """
-    Retourne le hachage du mot de passe en utilisant bcrypt.
-    """
-    return pwd_context.hash(password)
 
 
 def authenticate_user(email: str, password: str) -> Optional[UserRead]:
