@@ -14,10 +14,6 @@ app/
 │   ├── __init__.py
 │   └── supabase.py        # Connexion et interactions avec Supabase
 │
-├── models/
-│   ├── __init__.py
-│   └── user.py            # Modèles de données pour les utilisateurs et autres entités
-│
 ├── routers/
 │   ├── __init__.py
 │   ├── auth.py            # Routes pour l'authentification (connexion, inscription)
@@ -69,12 +65,6 @@ requirements.txt           # Liste des dépendances Python
 ## **db/**
 
 - **`supabase.py`** : Gère la connexion à Supabase et fournit des fonctions pour interagir avec la base de données.
-
----
-
-## **models/**
-
-- **`user.py`** : Définit les modèles de données pour les utilisateurs. Vous pouvez ajouter d'autres fichiers pour d'autres entités à mesure que le projet grandit.
 
 ---
 

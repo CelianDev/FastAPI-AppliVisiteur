@@ -1,26 +1,47 @@
-# app/services/user_service.py
+"""
+Services pour la gestion des utilisateurs.
 
-from app.models.user import UserRead
-from app.schemas.user import UserUpdate
+Ce module fournit des fonctions pour récupérer, mettre à jour et supprimer des utilisateurs.
+"""
+
+from app.schemas.user import UserRead, UserUpdate
 from app.db.supabase import get_supabase_client
 from typing import Optional
 from uuid import UUID
 from app.utils.hash_password import get_password_hash
 from fastapi import HTTPException
 
-
 def get_user_by_id(user_id: UUID) -> Optional[UserRead]:
     """
     Récupère un utilisateur en fonction de son ID.
-    Retourne un objet UserRead ou None si l'utilisateur n'existe pas.
+
+    Args:
+        user_id (UUID): Identifiant unique de l'utilisateur.
+
+    Returns:
+        Optional[UserRead]: Les informations de l'utilisateur si trouvé, sinon None.
+
+    Raises:
+        HTTPException: Si l'utilisateur n'est pas trouvé.
     """
+
+    # Récupérer le client Supabase
     supabase = get_supabase_client()
+
+    # Récupérer l'utilisateur avec l'ID fourni
     response = (
         supabase.table("users").select("*").eq("id", str(user_id)).single().execute()
     )
+
+    # Vérifier si l'utilisateur est trouvé
     if not response.data:
+        # Lever une exception si l'utilisateur n'est pas trouvé
         raise HTTPException(status_code=404, detail="Utilisateur non trouvé")
+
+    # Récupérer les données de l'utilisateur
     user_data = response.data
+
+    # Retourner les informations de l'utilisateur
     return UserRead(**user_data)
 
 
