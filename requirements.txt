@@ -2,4 +2,6 @@ fastapi
 uvicorn[standard]
 supabase
 python-jose
-passlib[bcrypt]
+bcrypt
+pydantic
+pydantic-settings
