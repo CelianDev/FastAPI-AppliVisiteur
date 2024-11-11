@@ -1,10 +1,12 @@
 # app/services/user_service.py
 
-from app.models.user import UserRead, UserUpdate
+from app.models.user import UserRead
+from app.schemas.user import UserUpdate
 from app.db.supabase import get_supabase_client
 from typing import Optional
 from uuid import UUID
 from app.utils.hash_password import get_password_hash
+from fastapi import HTTPException
 
 
 def get_user_by_id(user_id: UUID) -> Optional[UserRead]:
@@ -16,32 +18,32 @@ def get_user_by_id(user_id: UUID) -> Optional[UserRead]:
     response = (
         supabase.table("users").select("*").eq("id", str(user_id)).single().execute()
     )
-    if response.error or not response.data:
-        return None
+    if not response.data:
+        raise HTTPException(status_code=404, detail="Utilisateur non trouvé")
     user_data = response.data
     return UserRead(**user_data)
 
 
-def update_user(user_id: UUID, user_update: UserUpdate) -> Optional[UserRead]:
-    """
-    Met à jour les informations d'un utilisateur.
-    Hache le mot de passe s'il est présent dans les données de mise à jour.
-    Retourne l'utilisateur mis à jour ou None en cas d'erreur.
-    """
-    supabase = get_supabase_client()
-    update_data = user_update.dict(exclude_unset=True)
+# def update_user(user_id: UUID, user_update: UserUpdate) -> Optional[UserRead]:
+#     """
+#     Met à jour les informations d'un utilisateur.
+#     Hache le mot de passe s'il est présent dans les données de mise à jour.
+#     Retourne l'utilisateur mis à jour ou None en cas d'erreur.
+#     """
+#     supabase = get_supabase_client()
+#     update_data = user_update.dict(exclude_unset=True)
 
-    # Hachage du mot de passe si présent
-    if "password" in update_data:
-        update_data["password"] = get_password_hash(update_data["password"])
+#     # Hachage du mot de passe si présent
+#     if "password" in update_data:
+#         update_data["password"] = get_password_hash(update_data["password"])
 
-    response = (
-        supabase.table("users").update(update_data).eq("id", str(user_id)).execute()
-    )
-    if response.error or not response.data:
-        return None
-    user_data = response.data[0]
-    return UserRead(**user_data)
+#     response = (
+#         supabase.table("users").update(update_data).eq("id", str(user_id)).execute()
+#     )
+#     if response.error or not response.data:
+#         return None
+#     user_data = response.data[0]
+#     return UserRead(**user_data)
 
 
 # def delete_user(user_id: UUID) -> bool:

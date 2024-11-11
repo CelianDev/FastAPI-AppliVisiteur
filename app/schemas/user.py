@@ -1,5 +1,3 @@
-# app/schemas/user.py
-
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from uuid import UUID
@@ -20,11 +18,11 @@ class UserRead(UserBase):
     created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
-# TODO : Ajouter une classe UserUpdate pour permettre la mise à jour des utilisateurs
-# class UserUpdate(BaseModel):
-#     email: Optional[EmailStr] = None
-#     password: Optional[str] = None  # Si vous permettez la mise à jour du mot de passe
-#     access_role: Optional[int] = None
+# Ajouter une classe UserUpdate pour permettre la mise à jour des utilisateurs
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    password: Optional[str] = None  # Si vous permettez la mise à jour du mot de passe
+    access_role: Optional[int] = None

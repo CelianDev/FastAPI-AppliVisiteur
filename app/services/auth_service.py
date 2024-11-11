@@ -1,15 +1,12 @@
-# app/services/auth_service.py
-
 from app.schemas.auth import LoginRequest, TokenResponse, RegisterRequest
 from app.models.user import UserCreate, UserRead
 from app.db.supabase import get_supabase_client
 from app.core.config import settings
 from app.core.config import settings
-from app.utils.hash_password import verify_password
+from app.utils.hash_password import verify_password, get_password_hash
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from uuid import UUID
 
 
@@ -46,22 +43,20 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return encoded_jwt
 
 
-# def register_user(user: RegisterRequest) -> UserRead:
-#     """
-#     Inscrit un nouvel utilisateur en hachant son mot de passe et en l'enregistrant dans Supabase.
-#     Retourne les informations de l'utilisateur créé.
-#     """
-#     supabase = get_supabase_client()
-#     hashed_password = get_password_hash(user.password)
-#     data = {
-#         "email": user.email,
-#         "password": hashed_password,
-#         "access_role": user.access_role,
-#         "full_name": user.full_name,
-#         "created_at": datetime.now(timezone.utc),
-#     }
-#     response = supabase.table("users").insert(data).execute()
-#     if response.error:
-#         raise Exception(response.error.message)
-#     user_data = response.data[0]
-#     return UserRead(**user_data)
+def register_user(user: RegisterRequest) -> UserRead:
+    """
+    Inscrit un nouvel utilisateur en hachant son mot de passe et en l'enregistrant dans Supabase.
+    Retourne les informations de l'utilisateur créé.
+    """
+    supabase = get_supabase_client()
+    hashed_password = get_password_hash(user.password)
+    data = {
+        "email": user.email,
+        "password": hashed_password,
+        "access_role": user.access_role,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    response = supabase.table("users").insert(data).execute()
+
+    user_data = response.data[0]
+    return UserRead(**user_data)
