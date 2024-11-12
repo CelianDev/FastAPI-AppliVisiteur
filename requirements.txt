@@ -3,5 +3,5 @@ uvicorn[standard]
 supabase
 python-jose
 bcrypt
-pydantic
+pydantic[email]
 pydantic-settings
