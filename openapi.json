@@ -2,9 +2,97 @@
   "openapi": "3.1.0",
   "info": { "title": "FastAPI", "version": "0.1.0" },
   "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Login",
+        "description": "Endpoint pour la connexion d'un utilisateur.\n\nValide les informations d'identification et retourne un token JWT.\n\nArgs:\n    form_data (LoginRequest): Données de connexion de l'utilisateur.\n\nReturns:\n    TokenResponse: Réponse contenant le token JWT.",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TokenResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Register",
+        "description": "Endpoint pour l'inscription d'un nouvel utilisateur.\n\nCrée l'utilisateur et retourne un token JWT.\n\nArgs:\n    form_data (RegisterRequest): Données d'inscription de l'utilisateur.\n\nReturns:\n    TokenResponse: Réponse contenant le token JWT.",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TokenResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/protected/me": {
+      "get": {
+        "tags": ["protected"],
+        "summary": "Read Current User",
+        "description": "Récupère les informations de l'utilisateur authentifié.\n\nArgs:\n    current_user (UserRead): Informations de l'utilisateur actuel injectées par Depends.\n\nReturns:\n    UserRead: Données de l'utilisateur authentifié.",
+        "operationId": "read_current_user_protected_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserRead" }
+              }
+            }
+          }
+        },
+        "security": [{ "HTTPBearer": [] }]
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
+        "description": "Endpoint racine pour vérifier que l'API fonctionne.\n\nReturns:\n    dict: Message de bienvenue.",
         "operationId": "root__get",
         "responses": {
           "200": {
@@ -14,5 +102,86 @@
         }
       }
     }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": { "type": "string", "format": "email", "title": "Email" },
+          "password": { "type": "string", "title": "Password" }
+        },
+        "type": "object",
+        "required": ["email", "password"],
+        "title": "LoginRequest",
+        "description": "Modèle pour la requête de connexion.\n\nAttributes:\n    email (EmailStr): Adresse e-mail de l'utilisateur.\n    password (str): Mot de passe de l'utilisateur."
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": { "type": "string", "format": "email", "title": "Email" },
+          "password": { "type": "string", "title": "Password" },
+          "access_role": { "type": "integer", "title": "Access Role" }
+        },
+        "type": "object",
+        "required": ["email", "password", "access_role"],
+        "title": "RegisterRequest",
+        "description": "Modèle pour la requête d'inscription.\n\nAttributes:\n    email (EmailStr): Adresse e-mail de l'utilisateur.\n    password (str): Mot de passe de l'utilisateur.\n    access_role (int): Rôle d'accès de l'utilisateur."
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": { "type": "string", "title": "Access Token" },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": ["access_token"],
+        "title": "TokenResponse",
+        "description": "Modèle pour la réponse contenant le token JWT.\n\nAttributes:\n    access_token (str): Le token JWT.\n    token_type (str): Le type de token (par défaut \"bearer\")."
+      },
+      "UserRead": {
+        "properties": {
+          "email": { "type": "string", "format": "email", "title": "Email" },
+          "access_role": { "type": "integer", "title": "Access Role" },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": ["email", "access_role", "id", "created_at"],
+        "title": "UserRead",
+        "description": "Modèle pour la lecture des informations d'un utilisateur.\n\nAttributes:\n    id (UUID): Identifiant unique de l'utilisateur.\n    created_at (datetime): Date de création de l'utilisateur."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": { "HTTPBearer": { "type": "http", "scheme": "bearer" } }
   }
 }
