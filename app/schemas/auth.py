@@ -37,12 +37,26 @@ class RegisterRequest(BaseModel):
     Modèle pour la requête d'inscription.
 
     Attributes:
+        username (str): Nom d'utilisateur de l'utilisateur.
         email (EmailStr): Adresse e-mail de l'utilisateur.
         password (str): Mot de passe de l'utilisateur.
-        access_role (int): Rôle d'accès de l'utilisateur.
+        nom (str): Nom de famille de l'utilisateur.
+        prenom (str): Prénom de l'utilisateur.
+        rue (str): Rue de l'utilisateur.
+        ville (str): Ville de l'utilisateur.
+        code_postal (int): Code postal de l'utilisateur.
+        region (int): Région de l'utilisateur.
+        role (int): Rôle d'accès de l'utilisateur.
     """
 
     # Définir les attributs de la requête d'inscription
+    username: str
     email: EmailStr
     password: str
-    access_role: int
+    nom: str
+    prenom: str
+    rue: str
+    ville: str
+    code_postal: int
+    region: int
+    role: int

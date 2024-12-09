@@ -103,10 +103,17 @@ def register_user(user: RegisterRequest) -> UserRead:
 
     # Créer un dictionnaire avec les données de l'utilisateur pour l'insertion dans la base de données
     data = {
+        "username": user.username,
         "email": user.email,
         "password": hashed_password,
-        "access_role": user.access_role,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "nom": user.nom,
+        "prenom": user.prenom,
+        "rue": user.rue,
+        "ville": user.ville,
+        "code_postal": user.code_postal,
+        "region": user.region,
+        "role": user.role,
+        "date_creation": datetime.now(timezone.utc).isoformat(),
     }
 
     # Insérer l'utilisateur dans la base de données
