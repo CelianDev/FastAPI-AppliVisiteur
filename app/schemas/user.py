@@ -15,12 +15,12 @@ class UserBase(BaseModel):
 
     Attributes:
         email (EmailStr): Adresse e-mail de l'utilisateur.
-        access_role (int): Rôle d'accès de l'utilisateur.
+        role (int): Rôle d'accès de l'utilisateur.
     """
 
     # Définir les attributs de l'utilisateur
     email: EmailStr
-    access_role: int
+    role: int
 
 class UserCreate(UserBase):
     """
@@ -39,12 +39,12 @@ class UserRead(UserBase):
 
     Attributes:
         id (UUID): Identifiant unique de l'utilisateur.
-        created_at (datetime): Date de création de l'utilisateur.
+        date_creation (datetime): Date de création de l'utilisateur.
     """
 
     # Définir les attributs de lecture de l'utilisateur
     id: UUID
-    created_at: datetime
+    date_creation: datetime
 
     # Configurer le modèle
     class Config:
@@ -61,10 +61,10 @@ class UserUpdate(BaseModel):
     Attributes:
         email (Optional[EmailStr]): Nouvelle adresse e-mail de l'utilisateur.
         password (Optional[str]): Nouveau mot de passe de l'utilisateur.
-        access_role (Optional[int]): Nouveau rôle d'accès de l'utilisateur.
+        role (Optional[int]): Nouveau rôle d'accès de l'utilisateur.
     """
 
     # Définir les attributs de mise à jour de l'utilisateur
     email: Optional[EmailStr] = None
     password: Optional[str] = None  # Si vous permettez la mise à jour du mot de passe
-    access_role: Optional[int] = None
+    role: Optional[int] = None

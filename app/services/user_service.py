@@ -30,7 +30,7 @@ def get_user_by_id(user_id: UUID) -> Optional[UserRead]:
 
     # Récupérer l'utilisateur avec l'ID fourni
     response = (
-        supabase.table("users").select("*").eq("id", str(user_id)).single().execute()
+        supabase.table("User").select("*").eq("id", str(user_id)).single().execute()
     )
 
     # Vérifier si l'utilisateur est trouvé
