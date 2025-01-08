@@ -5,14 +5,17 @@ Ce module initialise l'application et inclut les routeurs définis.
 """
 
 from fastapi import FastAPI
-from app.routers import auth, users
+from app.routers import auth, users, rapports, medicaments, praticiens # Importation des routeurs
 
 # Créer une instance de l'application FastAPI
 app = FastAPI()
 
-# Inclusion des routeurs d'authentification et des routes protégées
+# Inclusion des routeurs d'authentification, des utilisateurs et des comptes-rendus
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(rapports.router)
+app.include_router(medicaments.router)
+app.include_router(praticiens.router)
 
 @app.get("/")
 async def root():
@@ -22,5 +25,4 @@ async def root():
     Returns:
         dict: Message de bienvenue.
     """
-    # Retourner un message simple pour confirmer le fonctionnement de l'API
-    return {"message": "Hello, World!"}
+    return {"message": "Hello, World! L'API est fonctionnelle."}
