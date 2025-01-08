@@ -42,10 +42,7 @@ class RegisterRequest(BaseModel):
         password (str): Mot de passe de l'utilisateur.
         nom (str): Nom de famille de l'utilisateur.
         prenom (str): Prénom de l'utilisateur.
-        rue (str): Rue de l'utilisateur.
-        ville (str): Ville de l'utilisateur.
-        code_postal (int): Code postal de l'utilisateur.
-        region (int): Région de l'utilisateur.
+        adresse (int): Adresse de l'utilisateur.
         role (int): Rôle d'accès de l'utilisateur.
     """
 
@@ -55,8 +52,5 @@ class RegisterRequest(BaseModel):
     password: str
     nom: str
     prenom: str
-    rue: str
-    ville: str
-    code_postal: int
-    region: int
+    adresse: int
     role: int

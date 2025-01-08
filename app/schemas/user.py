@@ -5,6 +5,7 @@ Ce module définit les modèles pour les opérations CRUD sur les utilisateurs.
 """
 
 from pydantic import BaseModel, EmailStr
+from app.schemas.adresse import AdresseCreate
 from typing import Optional
 from uuid import UUID
 from datetime import datetime
@@ -42,10 +43,7 @@ class UserRead(UserBase):
         username (str): Nom d'utilisateur de l'utilisateur.
         nom (str): Nom de famille de l'utilisateur.
         prenom (str): Prénom de l'utilisateur.
-        rue (str): Rue de l'utilisateur.
-        ville (str): Ville de l'utilisateur.
-        code_postal (int): Code postal de l'utilisateur.
-        region (int): Région de l'utilisateur.
+        adresse (int): Adresse de l'utilisateur.
         date_creation (datetime): Date de création de l'utilisateur.
     """
 
@@ -54,10 +52,7 @@ class UserRead(UserBase):
     username: str
     nom: str
     prenom: str
-    rue: str
-    ville: str
-    code_postal: int
-    region: int
+    adresse: int
     date_creation: datetime
 
     # Configurer le modèle
