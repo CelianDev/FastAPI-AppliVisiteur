@@ -108,10 +108,7 @@ def register_user(user: RegisterRequest) -> UserRead:
         "password": hashed_password,
         "nom": user.nom,
         "prenom": user.prenom,
-        "rue": user.rue,
-        "ville": user.ville,
-        "code_postal": user.code_postal,
-        "region": user.region,
+        "adresse": user.adresse,
         "role": user.role,
         "date_creation": datetime.now(timezone.utc).isoformat(),
     }
