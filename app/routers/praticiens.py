@@ -6,12 +6,11 @@ Ce module gère les opérations CRUD sur les praticiens, protégées par authent
 
 from fastapi import APIRouter, Depends, HTTPException
 from app.dependencies import get_current_user
-from app.services.praticien_service import create_praticien, get_praticien_by_id
+from app.services.praticien_service import create_praticien, get_praticien_by_id, get_all_praticiens
 from app.schemas.praticien import PraticienCreate, PraticienRead
 from app.schemas.user import UserRead
 from typing import List
 
-# Créer un routeur pour les praticiens
 router = APIRouter(prefix="/praticiens", tags=["praticiens"])
 
 @router.post("/", response_model=PraticienRead)
@@ -34,7 +33,6 @@ def create_new_praticien(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-
 @router.get("/{praticien_id}", response_model=PraticienRead)
 def get_praticien(praticien_id: int, current_user: UserRead = Depends(get_current_user)):
     """
@@ -54,23 +52,20 @@ def get_praticien(praticien_id: int, current_user: UserRead = Depends(get_curren
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.get("/", response_model=List[PraticienRead])
+def list_all_praticiens(current_user: UserRead = Depends(get_current_user)):
+    """
+    Récupère la liste complète des praticiens.
 
-# @router.delete("/{praticien_id}")
-# def delete_existing_praticien(praticien_id: int, current_user: UserRead = Depends(get_current_user)):
-#     """
-#     Supprime un praticien par son ID.
+    Args:
+        current_user (UserRead): Utilisateur authentifié.
 
-#     Args:
-#         praticien_id (int): Identifiant du praticien.
-#         current_user (UserRead): Utilisateur authentifié.
-
-#     Returns:
-#         dict: Message de confirmation de suppression.
-#     """
-#     try:
-#         delete_praticien(praticien_id)
-#         return {"message": f"Praticien {praticien_id} supprimé avec succès."}
-#     except HTTPException as e:
-#         raise e
-#     except Exception as e:
-#         raise HTTPException(status_code=500, detail=str(e))
+    Returns:
+        List[PraticienRead]: Liste des praticiens disponibles.
+    """
+    try:
+        return get_all_praticiens()
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
