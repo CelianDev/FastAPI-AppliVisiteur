@@ -5,8 +5,9 @@ Ce module gère les opérations CRUD sur les comptes-rendus, protégées par aut
 """
 
 from fastapi import APIRouter, Depends, HTTPException
+from uuid import UUID
 from app.dependencies import get_current_user
-from app.services.rapport_service import create_rapport, get_rapport_by_id
+from app.services.rapport_service import create_rapport, get_rapport_by_id, fetch_rapport_by_visiteur_uuid
 from app.schemas.rapport import RapportCreate, RapportRead
 from app.schemas.user import UserRead
 from typing import List
@@ -53,7 +54,26 @@ def get_rapport(rapport_id: int, current_user: UserRead = Depends(get_current_us
         raise e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@router.get("/visiteur/{visiteur_uuid}", response_model=List[RapportRead])
+def get_rapport_by_visiteur_uuid(visiteur_uuid: UUID, current_user: UserRead = Depends(get_current_user)):
+    """
+    Récupère les comptes-rendus d'un visiteur par son UUID.
 
+    Args:
+        visiteur_uuid (uuid): UUID du visiteur.
+        current_user (UserRead): Utilisateur authentifié.
+
+    Returns:
+        List[RapportRead]: Liste des comptes-rendus du visiteur.
+    """
+    try:
+        return fetch_rapport_by_visiteur_uuid(visiteur_uuid)
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
 
 # @router.delete("/{rapport_id}")
 # def delete_existing_rapport(rapport_id: int, current_user: UserRead = Depends(get_current_user)):

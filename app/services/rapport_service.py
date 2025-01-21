@@ -137,6 +137,35 @@ def get_rapport_by_id(rapport_id: int) -> RapportRead:
 
     return RapportRead(**rapport_data)
 
+def fetch_rapport_by_visiteur_uuid(uuid_visiteur: UUID) -> List[RapportRead]:
+    """
+    Récupère tous les comptes-rendus d'un visiteur.
+
+    Args:
+        uuid_visiteur (UUID): Identifiant de l'utilisateur visiteur.
+
+    Returns:
+        List[RapportRead]: Liste des comptes-rendus du visiteur.
+    """
+    supabase = get_supabase_client()
+
+    # Récupérer les ID des comptes-rendus du visiteur
+    rapport_ids = (
+        supabase.table("Compte_Rendu_Visiteur")
+        .select("id_compte_rendu")
+        .eq("uuid_visiteur", str(uuid_visiteur))
+        .execute()
+    )
+
+    if not rapport_ids.data:
+        raise HTTPException(status_code=404, detail="Aucun compte-rendu trouvé pour ce visiteur")
+    
+    rapport_list = []
+    for entry in rapport_ids.data:
+        rapport_list.append(get_rapport_by_id(entry["id_compte_rendu"]))
+
+    return rapport_list
+
 
 # def delete_rapport(rapport_id: int) -> None:
 #     """

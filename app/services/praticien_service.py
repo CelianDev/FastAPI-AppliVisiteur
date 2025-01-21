@@ -23,7 +23,7 @@ def create_praticien(praticien: PraticienCreate) -> PraticienRead:
     supabase = get_supabase_client()
 
     # 1. Créer l'adresse dans la table Adresse
-    adresse_data = praticien.adresse.dict()
+    adresse_data = praticien.adresse.model_dump()
     adresse_response = supabase.table("Adresse").insert(adresse_data).execute()
 
     if not adresse_response.data:
@@ -78,21 +78,31 @@ def get_praticien_by_id(praticien_id: int) -> PraticienRead:
 def get_all_praticiens() -> List[PraticienRead]:
     """
     Récupère la liste de tous les praticiens.
-
     Returns:
         List[PraticienRead]: Liste des praticiens.
     """
     supabase = get_supabase_client()
-    response = supabase.table("Praticien").select("*").execute()
+
+    # On fait une seule requête qui récupère praticien + adresse
+    response = (
+        supabase
+        .table("Praticien")
+        .select("*, adresse:Adresse(*)")
+        .execute()
+    )
 
     if not response.data:
         raise HTTPException(status_code=404, detail="Aucun praticien trouvé")
 
     praticiens = []
     for praticien_data in response.data:
-        adresse_response = supabase.table("Adresse").select("*").eq("id", praticien_data["adresse"]).single().execute()
-        if adresse_response.data:
-            praticien_data["adresse"] = AdresseRead(**adresse_response.data)
+        # Extraire l'objet "adresse" et construire un AdresseRead
+        adresse_data = praticien_data.pop("adresse", None)
+        if adresse_data:
+            praticien_data["adresse"] = AdresseRead(**adresse_data)
+        
+        # Construire le PraticienRead
         praticiens.append(PraticienRead(**praticien_data))
 
     return praticiens
+
