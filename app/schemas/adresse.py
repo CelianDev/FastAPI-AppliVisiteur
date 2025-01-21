@@ -13,11 +13,11 @@ class AdresseBase(BaseModel):
     Modèle de base pour une adresse.
 
     Attributes:
-        rue (str): Rue de l'adresse.
+        rue (Optional[str]): Nom de la rue de l'adresse (facultatif).
         code_postal (str): Code postal de l'adresse.
         complement_adresse (Optional[str]): Complément d'adresse (facultatif).
     """
-    rue: str
+    rue: Optional[str] = None
     code_postal: str
     complement_adresse: Optional[str] = None
 
