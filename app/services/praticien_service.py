@@ -23,7 +23,7 @@ def create_praticien(praticien: PraticienCreate) -> PraticienRead:
     supabase = get_supabase_client()
 
     # 1. Créer l'adresse dans la table Adresse
-    adresse_data = praticien.adresse.dict()
+    adresse_data = praticien.adresse.model_dump()
     adresse_response = supabase.table("Adresse").insert(adresse_data).execute()
 
     if not adresse_response.data:
