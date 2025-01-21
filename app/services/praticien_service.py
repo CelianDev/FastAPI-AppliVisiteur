@@ -8,6 +8,7 @@ from app.schemas.praticien import PraticienCreate, PraticienRead
 from app.schemas.adresse import AdresseCreate, AdresseRead
 from app.db.supabase import get_supabase_client
 from fastapi import HTTPException
+from typing import List
 
 def create_praticien(praticien: PraticienCreate) -> PraticienRead:
     """
@@ -34,7 +35,7 @@ def create_praticien(praticien: PraticienCreate) -> PraticienRead:
     praticien_data = {
         "nom": praticien.nom,
         "prenom": praticien.prenom,
-        "adresse": adresse_id,  # Associe l'adresse créée
+        "adresse": adresse_id,
         "specialite": praticien.specialite,
     }
     praticien_response = supabase.table("Praticien").insert(praticien_data).execute()
@@ -59,25 +60,39 @@ def get_praticien_by_id(praticien_id: int) -> PraticienRead:
     """
     supabase = get_supabase_client()
 
-    # Récupérer les données du praticien
     praticien_response = supabase.table("Praticien").select("*").eq("id", praticien_id).single().execute()
     if not praticien_response.data:
         raise HTTPException(status_code=404, detail="Praticien non trouvé")
 
     praticien_data = praticien_response.data
 
-    # Récupérer les détails de l'adresse
     adresse_response = supabase.table("Adresse").select("*").eq("id", praticien_data["adresse"]).single().execute()
     if not adresse_response.data:
         raise HTTPException(status_code=404, detail="Adresse associée non trouvée")
 
-    # Convertir les données de l'adresse en objet AdresseRead
     adresse_details = AdresseRead(**adresse_response.data)
-
-    # Ajouter l'adresse complète dans les données du praticien
     praticien_data["adresse"] = adresse_details
 
-    # Retourner les données du praticien avec l'adresse complète
     return PraticienRead(**praticien_data)
 
+def get_all_praticiens() -> List[PraticienRead]:
+    """
+    Récupère la liste de tous les praticiens.
 
+    Returns:
+        List[PraticienRead]: Liste des praticiens.
+    """
+    supabase = get_supabase_client()
+    response = supabase.table("Praticien").select("id, nom, prenom, specialite, adresse").execute()
+
+    if not response.data:
+        raise HTTPException(status_code=404, detail="Aucun praticien trouvé")
+
+    praticiens = []
+    for praticien_data in response.data:
+        adresse_response = supabase.table("Adresse").select("*").eq("id", praticien_data["adresse"]).single().execute()
+        if adresse_response.data:
+            praticien_data["adresse"] = AdresseRead(**adresse_response.data)
+        praticiens.append(PraticienRead(**praticien_data))
+
+    return praticiens
