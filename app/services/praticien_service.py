@@ -83,7 +83,7 @@ def get_all_praticiens() -> List[PraticienRead]:
         List[PraticienRead]: Liste des praticiens.
     """
     supabase = get_supabase_client()
-    response = supabase.table("Praticien").select("id, nom, prenom, specialite, adresse").execute()
+    response = supabase.table("Praticien").select("*").execute()
 
     if not response.data:
         raise HTTPException(status_code=404, detail="Aucun praticien trouvé")
