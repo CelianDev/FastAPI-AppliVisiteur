@@ -22,7 +22,7 @@ def create_medicament(medicament: MedicamentCreate) -> MedicamentRead:
     """
     supabase = get_supabase_client()
 
-    response = supabase.table("Medicament").insert(medicament.dict()).execute()
+    response = supabase.table("Medicament").insert(medicament.model_dump()).execute()
 
     if not response.data:
         raise HTTPException(status_code=500, detail="Erreur lors de la création du médicament")
