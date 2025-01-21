@@ -61,6 +61,7 @@ def create_rapport(rapport: RapportCreate) -> RapportRead:
                 "id_compte_rendu": rapport_id,
                 "id_medicament": med["id_medicament"],
                 "quantite": med["quantite"],
+                "presenter": med["presenter"],
             }
             for med in rapport.medicaments
         ]
