@@ -75,7 +75,7 @@ class RapportRead(RapportBase):
     id: int
     uuid_visiteur: UUID
     date_enregistrement: datetime
-    praticien: int
+    praticien: dict
     medicaments: List[RapportMedicamentRead] = []
 
     class Config:

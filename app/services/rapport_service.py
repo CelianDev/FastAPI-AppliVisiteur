@@ -123,6 +123,21 @@ def get_rapport_by_id(rapport_id: int) -> RapportRead:
         .execute()
     )
 
+    praticien_response = (
+        supabase.table("Praticien")
+        .select("nom, prenom, specialite")
+        .eq("id", rapport_data["praticien"])
+        .single()
+        .execute()
+    )
+
+    rapport_data["praticien"] = {
+        "id": rapport_data["praticien"],
+        "nom": praticien_response.data["nom"],
+        "prenom": praticien_response.data["prenom"],
+        "specialite": praticien_response.data["specialite"],
+    }
+
     medicament_list = []
     for entry in medicament_response.data:
         medicament_details = (
