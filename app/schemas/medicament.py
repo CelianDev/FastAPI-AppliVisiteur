@@ -7,6 +7,7 @@ Ce module définit les modèles pour les opérations CRUD sur les médicaments.
 from pydantic import BaseModel
 from typing import Optional
 
+
 # Modèle de base pour un médicament
 class MedicamentBase(BaseModel):
     """
@@ -20,6 +21,7 @@ class MedicamentBase(BaseModel):
         contre_indic (str): Contre-indications du médicament.
         prix_echantillon (int): Prix de l'échantillon du médicament.
     """
+
     depot_legal: str
     nom_commercial: str
     composition: str
@@ -27,12 +29,15 @@ class MedicamentBase(BaseModel):
     contre_indic: str
     prix_echantillon: int
 
+
 # Modèle pour la création d'un médicament
 class MedicamentCreate(MedicamentBase):
     """
     Modèle pour la création d'un médicament.
     """
+
     pass  # Aucun champ supplémentaire requis pour la création
+
 
 # Modèle pour la lecture d'un médicament
 class MedicamentRead(MedicamentBase):
@@ -42,10 +47,12 @@ class MedicamentRead(MedicamentBase):
     Attributes:
         id (int): Identifiant unique du médicament.
     """
+
     id: int
 
     class Config:
         from_attributes = True
+
 
 # Modèle pour la mise à jour d'un médicament
 class MedicamentUpdate(BaseModel):
@@ -60,6 +67,7 @@ class MedicamentUpdate(BaseModel):
         contre_indic (Optional[str]): Nouvelles contre-indications.
         prix_echantillon (Optional[int]): Nouveau prix de l'échantillon.
     """
+
     depot_legal: Optional[str] = None
     nom_commercial: Optional[str] = None
     composition: Optional[str] = None
