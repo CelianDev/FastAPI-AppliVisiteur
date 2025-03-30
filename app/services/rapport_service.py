@@ -5,7 +5,7 @@ Ce module fournit des fonctions pour créer, récupérer, mettre à jour et supp
 ainsi que gérer les relations avec les visiteurs et les médicaments.
 """
 
-from app.schemas.rapport import RapportCreate, RapportRead
+from app.schemas.rapport import RapportCreate, RapportRead, RapportMedicamentRead
 from app.schemas.medicament import MedicamentRead
 from app.services.medicament_service import get_medicament_by_id
 from app.db.supabase import get_supabase_client
@@ -42,16 +42,15 @@ def create_rapport(rapport: RapportCreate) -> RapportRead:
     )
 
     if not response.data:
-        raise HTTPException(status_code=500, detail="Erreur lors de la création du compte-rendu")
+        raise HTTPException(
+            status_code=500, detail="Erreur lors de la création du compte-rendu"
+        )
 
     rapport_id = response.data[0]["id"]
 
     # 2. Créer la relation visiteur dans Compte_Rendu_Visiteur
     supabase.table("Compte_Rendu_Visiteur").insert(
-        {
-            "id_compte_rendu": rapport_id, 
-            "uuid_visiteur": str(rapport.uuid_visiteur)
-        }
+        {"id_compte_rendu": rapport_id, "uuid_visiteur": str(rapport.uuid_visiteur)}
     ).execute()
 
     # 3. Insérer les médicaments associés dans Compte_Rendu_Medicament
@@ -88,7 +87,11 @@ def get_rapport_by_id(rapport_id: int) -> RapportRead:
 
     # Récupérer les données du compte-rendu
     response = (
-        supabase.table("Compte_Rendu").select("*").eq("id", rapport_id).single().execute()
+        supabase.table("Compte_Rendu")
+        .select("*")
+        .eq("id", rapport_id)
+        .single()
+        .execute()
     )
 
     if not response.data:
@@ -106,14 +109,16 @@ def get_rapport_by_id(rapport_id: int) -> RapportRead:
     )
 
     if not visiteur_response.data:
-        raise HTTPException(status_code=404, detail="Visiteur du compte-rendu non trouvé")
+        raise HTTPException(
+            status_code=404, detail="Visiteur du compte-rendu non trouvé"
+        )
 
     rapport_data["uuid_visiteur"] = visiteur_response.data["uuid_visiteur"]
 
     # Récupérer les médicaments associés
     medicament_response = (
         supabase.table("Compte_Rendu_Medicament")
-        .select("id_medicament, quantite")
+        .select("id_medicament, quantite, presenter")
         .eq("id_compte_rendu", rapport_id)
         .execute()
     )
@@ -130,12 +135,17 @@ def get_rapport_by_id(rapport_id: int) -> RapportRead:
 
         if medicament_details.data:
             medicament_list.append(
-                get_medicament_by_id(entry["id_medicament"])
+                RapportMedicamentRead(
+                    **get_medicament_by_id(entry["id_medicament"]).model_dump(),
+                    quantite=entry["quantite"],
+                    presenter=entry["presenter"],
+                )
             )
 
     rapport_data["medicaments"] = medicament_list
 
     return RapportRead(**rapport_data)
+
 
 def fetch_rapport_by_visiteur_uuid(uuid_visiteur: UUID) -> List[RapportRead]:
     """
@@ -158,8 +168,10 @@ def fetch_rapport_by_visiteur_uuid(uuid_visiteur: UUID) -> List[RapportRead]:
     )
 
     if not rapport_ids.data:
-        raise HTTPException(status_code=404, detail="Aucun compte-rendu trouvé pour ce visiteur")
-    
+        raise HTTPException(
+            status_code=404, detail="Aucun compte-rendu trouvé pour ce visiteur"
+        )
+
     rapport_list = []
     for entry in rapport_ids.data:
         rapport_list.append(get_rapport_by_id(entry["id_compte_rendu"]))
