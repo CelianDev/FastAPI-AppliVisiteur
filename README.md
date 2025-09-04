@@ -1,93 +1,130 @@
-# FastApi
+# API REST - Application Visiteur Médical
 
+> **Projet académique BTS SIO SLAM - Centre de formation en alternance**
 
+API REST développée avec FastAPI pour une application mobile Flutter de gestion des visites médicales. Ce projet fait partie du cursus BTS Services Informatiques aux Organisations, spécialité Solutions Logicielles et Applications Métiers.
 
-## Getting started
+## 📋 Description du projet
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Cette API REST permet la gestion complète d'une application de visiteur médical comprenant :
+- **Authentification JWT** des utilisateurs
+- **Gestion des praticiens** et leurs informations
+- **Catalogue des médicaments** avec détails complets
+- **Système de rapports** de visite
+- **Gestion des utilisateurs** et profils
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Développée dans le cadre de la formation BTS SIO SLAM, cette API constitue le backend d'une solution complète incluant une application mobile Flutter.
 
-## Add your files
+## 🚀 Technologies utilisées
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- **FastAPI** - Framework web moderne et performant
+- **Supabase** - Base de données PostgreSQL cloud
+- **Pydantic** - Validation des données et sérialisation
+- **JWT** - Authentification sécurisée
+- **Python 3.12** - Langage de programmation
+
+## 📁 Architecture du projet
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/appli-visiteur/fastapi.git
-git branch -M main
-git push -uf origin main
+app/
+├── core/           # Configuration et paramètres
+├── db/             # Connexion base de données
+├── routers/        # Endpoints de l'API
+├── schemas/        # Modèles Pydantic
+├── services/       # Logique métier
+└── utils/          # Utilitaires et helpers
 ```
 
-## Integrate with your tools
+## 🛠️ Installation et déploiement
 
-- [ ] [Set up project integrations](https://gitlab.com/appli-visiteur/fastapi/-/settings/integrations)
+### Prérequis
+- Python 3.12+
+- Compte Supabase
+- pip ou pipenv
 
-## Collaborate with your team
+### Installation locale
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+1. **Cloner le projet**
+```bash
+git clone https://github.com/votre-username/fastapi-visiteur-medical.git
+cd fastapi-visiteur-medical
+```
 
-## Test and Deploy
+2. **Installer les dépendances**
+```bash
+pip install -r requirements.txt
+```
 
-Use the built-in continuous integration in GitLab.
+3. **Configuration des variables d'environnement**
+```bash
+cp .env.example .env
+# Renseigner vos clés Supabase dans le fichier .env
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+4. **Lancer l'application**
+```bash
+python -m uvicorn app.main:app --reload
+```
 
-***
+L'API sera accessible sur `http://localhost:8000`
 
-# Editing this README
+### Documentation API
+- Swagger UI : `http://localhost:8000/docs`
+- ReDoc : `http://localhost:8000/redoc`
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 🔗 Endpoints principaux
 
-## Suggestions for a good README
+### Authentification
+- `POST /auth/login` - Connexion utilisateur
+- `POST /auth/register` - Inscription utilisateur
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Praticiens
+- `GET /praticiens` - Liste des praticiens
+- `GET /praticiens/{id}` - Détails d'un praticien
 
-## Name
-Choose a self-explaining name for your project.
+### Médicaments
+- `GET /medicaments` - Catalogue des médicaments
+- `GET /medicaments/{id}` - Détails d'un médicament
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Rapports
+- `GET /rapports` - Liste des rapports de visite
+- `POST /rapports` - Créer un nouveau rapport
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 👨‍🎓 Contexte pédagogique
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+**Formation :** BTS SIO SLAM (Services Informatiques aux Organisations - Solutions Logicielles et Applications Métiers)
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+**Compétences développées :**
+- Développement d'API REST avec FastAPI
+- Architecture MVC et séparation des préoccupations
+- Gestion de base de données avec ORM
+- Authentification et sécurisation d'API
+- Documentation technique et déploiement
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+**Objectifs du projet :**
+- Concevoir et développer une solution logicielle complète
+- Mettre en œuvre les bonnes pratiques de développement
+- Assurer la sécurité et la performance d'une API
+- Documenter et présenter une solution technique
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 🔒 Sécurité
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- Authentification JWT avec expiration
+- Hachage sécurisé des mots de passe
+- Variables d'environnement pour les données sensibles
+- Validation stricte des entrées avec Pydantic
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## 📱 Application mobile associée
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Cette API est conçue pour fonctionner avec une application mobile Flutter permettant aux visiteurs médicaux de :
+- Consulter les informations des praticiens
+- Accéder au catalogue des médicaments
+- Rédiger et envoyer des rapports de visite
+- Gérer leur profil utilisateur
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## 📧 Contact
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Projet réalisé dans le cadre de la formation BTS SIO SLAM en centre d'alternance.
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+*Ce projet est à des fins pédagogiques et de démonstration des compétences acquises en formation.*
